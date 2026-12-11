@@ -6,7 +6,7 @@ function read_ils_table(file::String, jsonFile::String)
     isfile(jsonFile) || throw(ArgumentError(
         "ILS metadata file does not exist: $jsonFile",
     ))
-    jsonDict = JSON.parsefile(jsonFile)::Dict{String,Any}
+    jsonDict = JSON.parsefile(jsonFile; dicttype=Dict{String,Any})
     ils_json = jsonDict["ILS"]::Dict{String,Any}
     ilsFile = Dataset(file)
     try

@@ -2,7 +2,23 @@ using Aqua
 using Distributions
 using InstrumentOperator
 using JET
+using NCDatasets: NCDataset, defGroup, defDim, defVar, Variable
 using Test
+
+@testset "Read ILS variables with the bundled JSON metadata" begin
+    mktempdir() do dir
+        file = joinpath(dir, "ils.nc")
+        NCDataset(file, "c") do ds
+            header = defGroup(ds, "InstrumentHeader")
+            defDim(header, "sample", 1)
+            for name in ("ils_delta_lambda", "ils_relative_response", "dispersion_coef_samp")
+                defVar(header, name, Float64, ("sample",))
+            end
+        end
+        metadata = joinpath(@__DIR__, "..", "json", "ils_oco2.json")
+        @test all(v -> v isa Variable, InstrumentOperator.read_ils_table(file, metadata))
+    end
+end
 
 @testset "fixed kernel convolution" begin
     ν = collect(-0.01:0.0005:0.01)
